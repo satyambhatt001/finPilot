@@ -11,7 +11,7 @@ import {
   useBiometricStore,
 } from "@/store/biometricStore";
 import { useUserStore } from "@/store/userStore";
-import { useAuth, useUser } from "@clerk/expo";
+import { useAuth, useUser } from "@/lib/mock/clerk";
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";

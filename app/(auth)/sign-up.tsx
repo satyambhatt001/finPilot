@@ -1,5 +1,5 @@
 import { codeSchema, SignUpFormValues, signUpSchema } from "@/lib/schemas/auth";
-import { useAuth, useSignUp } from "@clerk/expo";
+import { useAuth, useSignUp } from "@/lib/mock/clerk";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
@@ -95,7 +95,7 @@ export default function SignUpScreen() {
         <View className="flex-1 justify-center px-6 -mt-16">
           <Image
             source={require("../../assets/images/finpilot.png")}
-            className="w-44 h-14 mb-8"
+            style={{ width: 176, height: 56, marginBottom: 32 }}
             resizeMode="contain"
           />
           <Text className="text-3xl font-bold text-[#1A1D26] mb-2 leading-tight">
@@ -103,6 +103,9 @@ export default function SignUpScreen() {
           </Text>
           <Text className="text-brand-text-muted text-base mb-8">
             We sent a code to {email}
+          </Text>
+          <Text className="text-brand-text-muted text-sm mb-6 -mt-6">
+            Demo build: enter any code, e.g. 123456.
           </Text>
 
           <Controller
@@ -166,7 +169,7 @@ export default function SignUpScreen() {
       <View className="flex-1 justify-center px-6 -mt-16">
         <Image
           source={require("../../assets/images/finpilot.png")}
-          className="w-44 h-14 mb-8"
+          style={{ width: 176, height: 56, marginBottom: 32 }}
           resizeMode="contain"
         />
         <Text className="text-3xl font-bold text-[#1A1D26] mb-2 leading-tight">

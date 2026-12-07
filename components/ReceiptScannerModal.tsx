@@ -4,7 +4,7 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useRef, useState } from "react";
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -28,7 +28,14 @@ export function ReceiptScannerModal({
   }, [visible, permission?.granted, requestPermission]);
 
   const handleCapture = async () => {
-    if (!cameraRef.current || capturing) return;
+    if (capturing) return;
+    // Demo build on web: with no camera available, the button still runs the
+    // (simulated) scan so the flow can be shown.
+    if (Platform.OS === "web" && (!cameraRef.current || !permission?.granted)) {
+      onCaptured("", "image/jpeg");
+      return;
+    }
+    if (!cameraRef.current) return;
     setCapturing(true);
     try {
       const photo = await cameraRef.current.takePictureAsync({
@@ -56,7 +63,7 @@ export function ReceiptScannerModal({
     if (result.canceled) return;
 
     const asset = result.assets[0];
-    if (asset.base64) onCaptured(asset.base64, asset.mimeType ?? "image/jpeg");
+    onCaptured(asset.base64 ?? "", asset.mimeType ?? "image/jpeg");
   };
 
   return (
@@ -168,7 +175,7 @@ function ScannerContent({
             size={72}
             iconSize={26}
             loading={capturing}
-            disabled={!permission?.granted}
+            disabled={Platform.OS !== "web" && !permission?.granted}
             borderColor="rgba(255,255,255,0.85)"
             onPress={onCapture}
           />
@@ -177,7 +184,7 @@ function ScannerContent({
         </View>
       </View>
 
-      {!permission?.granted && permission?.canAskAgain === false && (
+      {Platform.OS !== "web" && !permission?.granted && permission?.canAskAgain === false && (
         <View className="absolute inset-0 items-center justify-center bg-black/80 px-10">
           <Feather name="camera-off" size={32} color="#8A8D96" />
           <Text className="text-white/70 text-sm mt-3 text-center">

@@ -1,7 +1,7 @@
 import { BiometricLockGate } from "@/components/BiometricLockGate";
 import { useUserSync } from "@/hooks/useUserSync";
 import { useUserStore } from "@/store/userStore";
-import { useAuth } from "@clerk/expo";
+import { useAuth } from "@/lib/mock/clerk";
 import { Redirect, Slot, usePathname } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";

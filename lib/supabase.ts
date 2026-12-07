@@ -1,27 +1,9 @@
-import { createClient } from "@supabase/supabase-js";
+// Frontend-only build: no Supabase connection. The app talks to an
+// in-browser mock database with the same query API (see lib/mock/db.ts).
+import { mockSupabase } from "@/lib/mock/db";
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_KEY!;
+export const supabase = mockSupabase as any;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    "Missing Supabase env vars. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY to your .env file."
-  );
-}
-
-// Plain anon client — not used much in finPilot since almost everything is private,
-// but kept around for any public/unauthenticated reads later.
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-// Authenticated client — pass this a getToken function from Clerk's useAuth().
-// This attaches the Clerk JWT to every Supabase request so RLS can identify the user
-// via auth.jwt()->>'sub'.
-export function createClerkSupabaseClient(
-  getToken: () => Promise<string | null>
-) {
-  return createClient(supabaseUrl, supabaseAnonKey, {
-    async accessToken() {
-      return getToken();
-    },
-  });
+export function createClerkSupabaseClient(_getToken: () => Promise<string | null>) {
+  return mockSupabase as any;
 }

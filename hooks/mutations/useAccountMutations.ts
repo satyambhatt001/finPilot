@@ -6,7 +6,7 @@ import {
   setDefaultAccount,
   updateAccount,
 } from "@/lib/services/accounts";
-import { useUser } from "@clerk/expo";
+import { useUser } from "@/lib/mock/clerk";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export function useCreateAccount() {

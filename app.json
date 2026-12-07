@@ -26,7 +26,7 @@
       "package": "com.satyam.finpilot"
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -69,8 +69,7 @@
           "cameraPermission": "Allow finPilot to access your camera to scan receipts."
         }
       ],
-      "expo-asset",
-      "@clerk/expo"
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

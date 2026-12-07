@@ -1,14 +1,6 @@
-import { createClerkSupabaseClient } from "@/lib/supabase";
-import { useAuth } from "@clerk/expo";
-import { useMemo } from "react";
+import { mockSupabase } from "@/lib/mock/db";
 
+// Frontend-only build: returns the in-browser mock database client.
 export function useSupabase() {
-  const { getToken } = useAuth();
-
-  const client = useMemo(
-    () => createClerkSupabaseClient(() => getToken()),
-    [] // empty deps — create the client once, getToken is captured in the closure
-  );
-
-  return client;
+  return mockSupabase as any;
 }

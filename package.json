@@ -11,10 +11,8 @@
     "lint": "expo lint"
   },
   "dependencies": {
-    "@clerk/expo": "^4.18.1",
     "@expo/vector-icons": "^15.0.3",
     "@hookform/resolvers": "^5.4.0",
-    "@supabase/supabase-js": "^2.110.1",
     "@tanstack/react-query": "^5.101.2",
     "babel-preset-expo": "~58.0.28",
     "currency-codes": "^2.2.0",

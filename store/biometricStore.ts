@@ -1,5 +1,6 @@
 import * as LocalAuthentication from "expo-local-authentication";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 import { create } from "zustand";
 
 const STORAGE_KEY = "finpilot.biometricLock";
@@ -17,6 +18,10 @@ export const useBiometricStore = create<BiometricStore>((set) => ({
   enabled: false,
   hydrated: false,
   hydrate: async () => {
+    if (Platform.OS === "web") {
+      set({ enabled: false, hydrated: true });
+      return;
+    }
     try {
       const value = await SecureStore.getItemAsync(STORAGE_KEY);
       set({ enabled: value === "true", hydrated: true });
@@ -32,6 +37,8 @@ export const useBiometricStore = create<BiometricStore>((set) => ({
 
 /** Returns null when the device can do biometrics/passcode, or a reason it can't. */
 export async function biometricUnavailableReason(): Promise<string | null> {
+  if (Platform.OS === "web")
+    return "Biometric lock is available in the mobile app (Face ID / fingerprint).";
   const hasHardware = await LocalAuthentication.hasHardwareAsync();
   if (!hasHardware) return "This device doesn't support biometric authentication.";
   const enrolled = await LocalAuthentication.isEnrolledAsync();

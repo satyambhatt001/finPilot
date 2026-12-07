@@ -1,6 +1,6 @@
 import { useSupabase } from "@/hooks/useSupabase";
 import { upsertBudget } from "@/lib/services/budgets";
-import { useUser } from "@clerk/expo";
+import { useUser } from "@/lib/mock/clerk";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export function useUpsertBudget() {

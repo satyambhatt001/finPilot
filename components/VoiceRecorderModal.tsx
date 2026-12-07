@@ -15,7 +15,7 @@ import {
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
-import { Modal, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, Text, TouchableOpacity, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -114,12 +114,18 @@ export function VoiceRecorderModal({
       return;
     }
     (async () => {
-      const { granted } = await requestRecordingPermissionsAsync();
-      if (!granted) {
-        setStatus("error");
-        return;
+      try {
+        const { granted } = await requestRecordingPermissionsAsync();
+        if (!granted) {
+          // Demo build on web: the AI step is simulated, so recording still
+          // works without microphone access.
+          if (Platform.OS !== "web") setStatus("error");
+          return;
+        }
+        await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      } catch {
+        if (Platform.OS !== "web") setStatus("error");
       }
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     })();
   }, [visible]);
 
@@ -150,21 +156,31 @@ export function VoiceRecorderModal({
 
   const startRecording = async () => {
     setSeconds(0);
-    await recorder.prepareToRecordAsync();
-    recorder.record();
+    try {
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+    } catch (err) {
+      if (Platform.OS !== "web") throw err;
+    }
     setStatus("recording");
   };
 
   const stopRecording = async () => {
     setStatus("processing");
-    await recorder.stop();
+    try {
+      await recorder.stop();
+    } catch (err) {
+      if (Platform.OS !== "web") throw err;
+    }
 
     try {
-      const uri = recorder.uri;
-      if (!uri) throw new Error("No recording captured");
-
-      const file = new File(uri);
-      const base64 = await file.base64();
+      let base64 = "";
+      if (Platform.OS !== "web") {
+        const uri = recorder.uri;
+        if (!uri) throw new Error("No recording captured");
+        const file = new File(uri);
+        base64 = await file.base64();
+      }
       const result = await extractTransactionFromVoice(base64, "audio/m4a");
       onExtracted(result);
       onClose();

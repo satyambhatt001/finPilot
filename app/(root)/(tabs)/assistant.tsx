@@ -2,7 +2,7 @@ import { useBudgetQuery } from "@/hooks/queries/useBudgetQuery";
 import { useTransactionsQuery } from "@/hooks/queries/useTransactionsQuery";
 import { askAssistant } from "@/lib/services/assistant";
 import { useUserStore } from "@/store/userStore";
-import { useUser } from "@clerk/expo";
+import { useUser } from "@/lib/mock/clerk";
 import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
 import {

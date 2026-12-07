@@ -1,6 +1,6 @@
 import { useSupabase } from "@/hooks/useSupabase";
 import { useUserStore } from "@/store/userStore";
-import { useUser } from "@clerk/expo";
+import { useUser } from "@/lib/mock/clerk";
 import { useEffect } from "react";
 
 export const useUserSync = () => {

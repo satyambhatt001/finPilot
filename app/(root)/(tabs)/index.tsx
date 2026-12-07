@@ -7,7 +7,7 @@ import { useTransactionsQuery } from "@/hooks/queries/useTransactionsQuery";
 import { Transaction } from "@/lib/services/transactions";
 import { formatPrice } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
-import { useUser } from "@clerk/expo";
+import { useUser } from "@/lib/mock/clerk";
 import { Feather } from "@expo/vector-icons";
 import { isSameMonth } from "date-fns";
 import { Image } from "expo-image";

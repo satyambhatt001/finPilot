@@ -2,7 +2,7 @@ import { ALL_CURRENCIES, CurrencyPicker } from "@/components/CurrencyPicker";
 import { useSupabase } from "@/hooks/useSupabase";
 import { onboardingSchema, OnboardingFormValues } from "@/lib/schemas/onboarding";
 import { useUserStore } from "@/store/userStore";
-import { useUser } from "@clerk/expo";
+import { useUser } from "@/lib/mock/clerk";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -116,7 +116,7 @@ export default function OnboardingScreen() {
         <View className="flex-1 px-6 justify-center -mt-16">
           <Image
             source={require("../../assets/images/finpilot.png")}
-            className="w-40 h-12 mb-10"
+            style={{ width: 160, height: 48, marginBottom: 40 }}
             resizeMode="contain"
           />
           <Text className="text-[#1A1D26] text-3xl font-bold mb-2">

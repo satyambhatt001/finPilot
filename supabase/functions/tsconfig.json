@@ -1,8 +1,0 @@
-{
-  "compilerOptions": {
-    "strict": true,
-    "module": "esnext",
-    "moduleResolution": "bundler"
-  },
-  "include": ["**/*.ts", "_shared/deno.d.ts"]
-}

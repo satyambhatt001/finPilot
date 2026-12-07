@@ -2,6 +2,7 @@ import { Transaction } from "@/lib/services/transactions";
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { format } from "date-fns";
+import { Platform } from "react-native";
 
 // Number of days of history included in the export. Change this to
 // customise the export window (e.g. 90 for a quarter, or make it a
@@ -48,6 +49,17 @@ export async function exportTransactionsToCsv(transactions: Transaction[]) {
 
   const csv = buildCsv(recentTransactions);
   const fileName = `transactions-${format(new Date(), "yyyy-MM-dd")}.csv`;
+  if (Platform.OS === "web") {
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+    return { count: recentTransactions.length, uri: fileName };
+  }
+
   const file = new File(new Directory(Paths.cache), fileName);
   if (file.exists) file.delete();
   file.create();

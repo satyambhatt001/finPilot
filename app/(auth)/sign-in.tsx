@@ -1,5 +1,5 @@
 import { codeSchema, SignInFormValues, signInSchema } from "@/lib/schemas/auth";
-import { useSignIn } from "@clerk/expo";
+import { useSignIn } from "@/lib/mock/clerk";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import React from "react";
@@ -95,7 +95,7 @@ export default function SignIn() {
         <View className="flex-1 justify-center px-6 -mt-16">
           <Image
             source={require("../../assets/images/finpilot.png")}
-            className="w-44 h-14 mb-8"
+            style={{ width: 176, height: 56, marginBottom: 32 }}
             resizeMode="contain"
           />
           <Text className="text-3xl font-bold text-[#1A1D26] mb-2 leading-tight">
@@ -163,15 +163,21 @@ export default function SignIn() {
       <View className="flex-1 justify-center px-6 -mt-16">
         <Image
           source={require("../../assets/images/finpilot.png")}
-          className="w-44 h-14 mb-8"
+          style={{ width: 176, height: 56, marginBottom: 32 }}
           resizeMode="contain"
         />
         <Text className="text-3xl font-bold text-[#1A1D26] mb-2 leading-tight">
           Welcome back
         </Text>
-        <Text className="text-brand-text-muted text-base mb-8">
+        <Text className="text-brand-text-muted text-base mb-4">
           Sign in to your account
         </Text>
+        <View className="bg-white border border-[#E8E6DF] rounded-xl px-4 py-3 mb-6">
+          <Text className="text-[#1A1D26] text-sm font-semibold mb-1">Demo account</Text>
+          <Text className="text-brand-text-muted text-sm">
+            demo@finpilot.app  ·  demo1234
+          </Text>
+        </View>
 
         <Controller
           control={control}

@@ -1,95 +1,49 @@
-import {
-  CATEGORY_KEYS_EXPENSE,
-  CATEGORY_KEYS_INCOME,
-} from "@/constants/categories";
+// Frontend-only build: the Gemini call is simulated. The scanner and voice
+// screens work exactly as in the full app, but the "AI" returns realistic
+// sample extractions instead of calling the API.
 import type { ExtractedTransaction } from "@/types/transaction";
+import { delay } from "@/lib/mock/storage";
 
 export type { ExtractedTransaction } from "@/types/transaction";
 
-const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent";
-
-const RESPONSE_SCHEMA = {
-  type: "object",
-  properties: {
-    type: { type: "string", enum: ["EXPENSE", "INCOME"], nullable: true },
-    amount: { type: "number", nullable: true },
-    category: {
-      type: "string",
-      enum: [...CATEGORY_KEYS_EXPENSE, ...CATEGORY_KEYS_INCOME],
-      nullable: true,
-    },
-    description: { type: "string", nullable: true },
-    date: { type: "string", nullable: true },
-    transcript: { type: "string", nullable: true },
-  },
-  required: ["type", "amount", "category", "description", "date", "transcript"],
+const today = () => new Date().toISOString().slice(0, 10);
+const yesterday = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().slice(0, 10);
 };
 
-async function callGemini(promptText: string, inlineData: { mimeType: string; data: string }) {
-  const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
-  if (!apiKey) throw new Error("Missing EXPO_PUBLIC_GEMINI_API_KEY");
+const RECEIPTS: Omit<ExtractedTransaction, "date">[] = [
+  { type: "EXPENSE", amount: 1248, category: "groceries", description: "DMart", transcript: null },
+  { type: "EXPENSE", amount: 645, category: "food", description: "Domino's Pizza", transcript: null },
+  { type: "EXPENSE", amount: 389, category: "health", description: "Apollo Pharmacy", transcript: null },
+  { type: "EXPENSE", amount: 2199, category: "shopping", description: "Decathlon", transcript: null },
+  { type: "EXPENSE", amount: 1500, category: "transport", description: "Indian Oil petrol pump", transcript: null },
+];
 
-  const res = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: promptText }, { inlineData }],
-        },
-      ],
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: RESPONSE_SCHEMA,
-      },
-    }),
-  });
+const VOICE: (() => ExtractedTransaction)[] = [
+  () => ({ type: "EXPENSE", amount: 450, category: "food", description: "Lunch at Cafe Coffee Day", date: today(), transcript: "I spent 450 on lunch at Cafe Coffee Day today" }),
+  () => ({ type: "EXPENSE", amount: 200, category: "transport", description: "Auto to college", date: today(), transcript: "Paid 200 for auto to college" }),
+  () => ({ type: "INCOME", amount: 5000, category: "freelance", description: "Freelance payment", date: today(), transcript: "Got 5000 rupees freelance payment today" }),
+  () => ({ type: "EXPENSE", amount: 400, category: "groceries", description: "Groceries", date: yesterday(), transcript: "I spent 400 on groceries yesterday" }),
+];
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini request failed: ${errText}`);
-  }
-
-  const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error("No response from Gemini");
-
-  return JSON.parse(text) as ExtractedTransaction;
-}
+let receiptIdx = 0;
+let voiceIdx = 0;
 
 export async function extractTransactionFromReceipt(
-  base64Image: string,
-  mimeType: string
+  _base64Image: string,
+  _mimeType: string
 ): Promise<ExtractedTransaction> {
-  const prompt = `You are reading a receipt photo for a personal finance app. Extract the transaction details.
-
-- "type" is always "EXPENSE" for a receipt.
-- "amount" is the final total paid (a plain number, no currency symbols).
-- "category" must be exactly one of: ${CATEGORY_KEYS_EXPENSE.join(", ")}.
-- "description" is a short label, ideally the merchant/store name.
-- "date" is the receipt date in YYYY-MM-DD format, if visible.
-- "transcript" should be null.
-- If any field can't be confidently determined from the image, set it to null. Do not guess.`;
-
-  return callGemini(prompt, { mimeType, data: base64Image });
+  await delay(1800);
+  const r = RECEIPTS[receiptIdx++ % RECEIPTS.length];
+  return { ...r, date: today() };
 }
 
 export async function extractTransactionFromVoice(
-  base64Audio: string,
-  mimeType: string
+  _base64Audio: string,
+  _mimeType: string
 ): Promise<ExtractedTransaction> {
-  const today = new Date().toISOString().slice(0, 10);
-  const prompt = `You are transcribing a short voice note for a personal finance app where the user is logging a transaction (e.g. "I spent 400 on groceries yesterday" or "Got 5000 rupees freelance payment today"). Today's date is ${today}. Extract the transaction details.
-
-- "type" is "EXPENSE" or "INCOME" based on what the user said.
-- "amount" is the amount mentioned (a plain number, no currency symbols).
-- "category" must be exactly one of: ${CATEGORY_KEYS_EXPENSE.join(", ")}, ${CATEGORY_KEYS_INCOME.join(", ")} (pick from the expense list if type is EXPENSE, income list if INCOME).
-- "description" is a short label summarizing what it was for.
-- "date" should be null unless the user clearly mentioned a specific date (e.g. "yesterday", "on Monday") — resolve relative dates to YYYY-MM-DD using ${today} as today's date.
-- "transcript" is the verbatim transcription of what was said.
-- If any field can't be confidently determined, set it to null. Do not guess.`;
-
-  return callGemini(prompt, { mimeType, data: base64Audio });
+  await delay(1800);
+  return VOICE[voiceIdx++ % VOICE.length]();
 }

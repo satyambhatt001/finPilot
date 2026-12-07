@@ -21,7 +21,7 @@ import {
   extractTransactionFromReceipt,
 } from "@/lib/services/extractTransaction";
 import { InputMethod } from "@/lib/services/transactions";
-import { useUser } from "@clerk/expo";
+import { useUser } from "@/lib/mock/clerk";
 import { Feather } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, isValid } from "date-fns";

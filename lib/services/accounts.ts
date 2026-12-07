@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+type SupabaseClient = any; // frontend-only build: mock client (lib/mock/db.ts)
 
 import type { Account, AccountType } from "@/types/account";
 

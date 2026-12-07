@@ -1,7 +1,7 @@
 import { useSupabase } from "@/hooks/useSupabase";
 import { queryKeys } from "@/lib/query/keys";
 import { getTransactions, TransactionFilters } from "@/lib/services/transactions";
-import { useUser } from "@clerk/expo";
+import { useUser } from "@/lib/mock/clerk";
 import { useQuery } from "@tanstack/react-query";
 
 export function useTransactionsQuery(filters: TransactionFilters = {}) {
